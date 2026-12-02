@@ -1,18 +1,33 @@
 # Music Club
 
-A creator network for independent musicians, producers, DJs, editors and video creators.
+A creator community for independent artists, musicians, producers, DJs, editors and video creators.
 
 ## Stack
 - Next.js 15 / React 19
-- Supabase Auth and PostgreSQL
-- Cloudflare Workers hosting (OpenNext adapter)
+- Supabase Auth + PostgreSQL
+- Cloudflare Pages (static export)
 
-## Development
-1. `npm install`
-2. Copy `.env.example` to `.env.local` and set Supabase public URL/key.
-3. `npm run dev`
+## Features currently implemented
+- Responsive Music Club landing page and navigation
+- Demo creator discovery cards and search
+- Supabase email/password authentication
+- Supabase-backed project listing and project publishing
 
-## Production status
-The Supabase database and RLS policies are provisioned. The app currently has demo creator cards; project listings and signup/login use Supabase. Channel directory, creator messaging, notifications, payment activation and moderation need further implementation. Razorpay is intentionally not enabled until credentials and verified webhook processing are configured.
+## Deploy
+Cloudflare Pages project: `music-club`
+- Build command: `npm run build`
+- Output directory: `out`
+- Production branch: `main`
 
-Never commit `.env.local`, service-role keys, or payment secrets.
+Cloudflare Pages GitHub integration needs reconnecting before automatic deployments can run. See [SETUP.md](./SETUP.md).
+
+## Local development
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.
+
+Do not commit secrets. Payments are not enabled.
