@@ -73,58 +73,58 @@ export default function HomePage() {
       : await supabase.auth.signInWithPassword({email,password});
     setBusy(false);
     if(result.error) setNotice(result.error.message);
-    else { setAuthMode(null); setNotice(authMode==="signup"?"Account created. Verify your email if confirmation is enabled.":"Welcome back!"); if(result.data.user) await loadData(result.data.user.id); }
+    else { setAuthMode(null); setNotice(authMode==="signup"?"Account created. Verify your email if confirmation is enabled.":"Welcome back!"); if(result.data.user) await loadData(result.data.user!.id); }
   }
   async function signOut(){await supabase?.auth.signOut();setTab("Home");setNotice("You are signed out.");}
   function requireLogin(){if(!user){setAuthMode("login");setNotice("Please log in to use this feature.");return false;}return true;}
   async function notify(userId:string,kind:string,message:string,entityId?:string){
-    if(!supabase||!user||userId===user.id)return;
-    await supabase.from("notifications").insert({user_id:userId,actor_id:user.id,kind,message,entity_id:entityId||null});
+    if(!supabase||!user||userId===user!.id)return;
+    await supabase.from("notifications").insert({user_id:userId,actor_id:user!.id,kind,message,entity_id:entityId||null});
   }
   async function follow(id:string){
     if(!requireLogin()||!supabase)return;
-    if(follows.includes(id)){const {error}=await supabase.from("follows").delete().eq("follower_id",user.id).eq("followed_id",id);if(error)setNotice(error.message);else setFollows(v=>v.filter(x=>x!==id));}
-    else {const {error}=await supabase.from("follows").insert({follower_id:user.id,followed_id:id});if(error)setNotice(error.message);else{setFollows(v=>[...v,id]);await notify(id,"follow","started following you");}}
+    if(follows.includes(id)){const {error}=await supabase.from("follows").delete().eq("follower_id",user!.id).eq("followed_id",id);if(error)setNotice(error.message);else setFollows(v=>v.filter(x=>x!==id));}
+    else {const {error}=await supabase.from("follows").insert({follower_id:user!.id,followed_id:id});if(error)setNotice(error.message);else{setFollows(v=>[...v,id]);await notify(id,"follow","started following you");}}
   }
   async function publishProject(e:React.FormEvent){
     e.preventDefault();if(!requireLogin()||!supabase)return;
-    const {data,error}=await supabase.from("projects").insert({owner_id:user.id,title:projectTitle,project_type:projectType,description:projectDesc,skills:projectSkills.split(",").map(s=>s.trim()).filter(Boolean),budget:"Free collaboration",status:"open"}).select("*").single();
+    const {data,error}=await supabase.from("projects").insert({owner_id:user!.id,title:projectTitle,project_type:projectType,description:projectDesc,skills:projectSkills.split(",").map(s=>s.trim()).filter(Boolean),budget:"Free collaboration",status:"open"}).select("*").single();
     if(error)setNotice(error.message);else{setProjects(v=>[data,...v]);setProjectTitle("");setProjectDesc("");setProjectSkills("");setNotice("Project published successfully.");}
   }
   async function requestCollab(project:Row){
     if(!requireLogin()||!supabase)return;
-    if(project.owner_id===user.id){setNotice("This is your own project.");return;}
-    const {error}=await supabase.from("collaboration_requests").insert({sender_id:user.id,recipient_id:project.owner_id,project_id:project.id,message:"Hi! I'd love to collaborate on your project.",status:"pending"});
+    if(project.owner_id===user!.id){setNotice("This is your own project.");return;}
+    const {error}=await supabase.from("collaboration_requests").insert({sender_id:user!.id,recipient_id:project.owner_id,project_id:project.id,message:"Hi! I'd love to collaborate on your project.",status:"pending"});
     if(error)setNotice(error.code==="23505"?"A request may already exist.":error.message);else{await notify(project.owner_id,"collaboration","sent you a collaboration request",project.id);setNotice("Collaboration request sent!");}
   }
   async function submitChannel(e:React.FormEvent){
     e.preventDefault();if(!requireLogin()||!supabase)return;
-    const {data,error}=await supabase.from("channels").insert({owner_id:user.id,channel_name:channelName,channel_url:channelUrl,category:channelCategory,description:channelDesc,status:"pending"}).select("*").single();
+    const {data,error}=await supabase.from("channels").insert({owner_id:user!.id,channel_name:channelName,channel_url:channelUrl,category:channelCategory,description:channelDesc,status:"pending"}).select("*").single();
     if(error)setNotice(error.message);else{setChannels(v=>[data,...v]);setChannelName("");setChannelUrl("");setChannelDesc("");setNotice("Channel submitted for admin review. It appears in the directory after approval.");}
   }
   async function publishPost(e:React.FormEvent){
     e.preventDefault();if(!requireLogin()||!supabase)return;
-    const {data,error}=await supabase.from("posts").insert({author_id:user.id,body:postBody}).select("*, profiles!posts_author_id_fkey(full_name,username,role)").single();
+    const {data,error}=await supabase.from("posts").insert({author_id:user!.id,body:postBody}).select("*, profiles!posts_author_id_fkey(full_name,username,role)").single();
     if(error)setNotice(error.message);else{setPosts(v=>[data,...v]);setPostBody("");setNotice("Your community post is live.");}
   }
   async function toggleLike(post:Row){
     if(!requireLogin()||!supabase)return;
-    if(liked.includes(post.id)){const {error}=await supabase.from("post_likes").delete().eq("post_id",post.id).eq("user_id",user.id);if(!error)setLiked(v=>v.filter(x=>x!==post.id));else setNotice(error.message);}
-    else{const {error}=await supabase.from("post_likes").insert({post_id:post.id,user_id:user.id});if(!error)setLiked(v=>[...v,post.id]);else setNotice(error.message);}
+    if(liked.includes(post.id)){const {error}=await supabase.from("post_likes").delete().eq("post_id",post.id).eq("user_id",user!.id);if(!error)setLiked(v=>v.filter(x=>x!==post.id));else setNotice(error.message);}
+    else{const {error}=await supabase.from("post_likes").insert({post_id:post.id,user_id:user!.id});if(!error)setLiked(v=>[...v,post.id]);else setNotice(error.message);}
   }
   async function addComment(post:Row){
     if(!requireLogin()||!supabase)return;const body=(commentDrafts[post.id]||"").trim();if(!body)return;
-    const {data,error}=await supabase.from("comments").insert({post_id:post.id,author_id:user.id,body}).select("*, profiles!comments_author_id_fkey(full_name)").single();
-    if(error)setNotice(error.message);else{setComments(v=>[...v,data]);setCommentDrafts(v=>({...v,[post.id]:""}));if(post.author_id!==user.id)await notify(post.author_id,"comment","commented on your post",post.id);}
+    const {data,error}=await supabase.from("comments").insert({post_id:post.id,author_id:user!.id,body}).select("*, profiles!comments_author_id_fkey(full_name)").single();
+    if(error)setNotice(error.message);else{setComments(v=>[...v,data]);setCommentDrafts(v=>({...v,[post.id]:""}));if(post.author_id!==user!.id)await notify(post.author_id,"comment","commented on your post",post.id);}
   }
   async function reportItem(type:string,id:string){
     if(!requireLogin()||!supabase)return;const reason=window.prompt("Why are you reporting this content?");if(!reason)return;
-    const {error}=await supabase.from("reports").insert({reporter_id:user.id,target_type:type,target_id:id,reason,status:"open"});setNotice(error?error.message:"Report submitted to moderators.");
+    const {error}=await supabase.from("reports").insert({reporter_id:user!.id,target_type:type,target_id:id,reason,status:"open"});setNotice(error?error.message:"Report submitted to moderators.");
   }
   async function saveProfile(e:React.FormEvent){
     e.preventDefault();if(!requireLogin()||!supabase)return;
-    const {error}=await supabase.from("profiles").update({full_name:profileName,username:profileUsername||null,role:profileRole,bio:profileBio}).eq("id",user.id);
-    if(error)setNotice(error.message);else{await loadData(user.id);setNotice("Profile updated.");}
+    const {error}=await supabase.from("profiles").update({full_name:profileName,username:profileUsername||null,role:profileRole,bio:profileBio}).eq("id",user!.id);
+    if(error)setNotice(error.message);else{await loadData(user!.id);setNotice("Profile updated.");}
   }
   async function markRead(id:string){if(!supabase)return;await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id);setNotifications(v=>v.map(n=>n.id===id?{...n,read_at:new Date().toISOString()}:n));}
 
@@ -149,7 +149,7 @@ export default function HomePage() {
     {tab==="Channel Directory"&&<section className="content">{heading("Channel directory","Discover independent music channels submitted by the community.")}<div className="filter-row"><button className={channelFilter==="All"?"filter-active":""} onClick={()=>setChannelFilter("All")}>All categories</button>{channelCategories.map(c=><button key={c} className={channelFilter===c?"filter-active":""} onClick={()=>setChannelFilter(c)}>{c}</button>)}</div><div className="project-grid">{visibleChannels.map(c=><article className="project-card channel-card" key={c.id}><span className="creator-tag">{c.category}</span><h3><Youtube size={18}/> {c.channel_name}</h3><p>{c.description||"Music creator channel on YouTube."}</p><a className="button button-outline" href={c.channel_url} target="_blank" rel="noreferrer">Visit YouTube channel <ExternalLink size={14}/></a></article>)}</div>{visibleChannels.length===0&&<Empty title="No approved channels yet" text="Be the first to submit your channel for review."/>}</section>}
     {tab==="Project Collaboration"&&<section className="content">{heading("Project collaboration","Post a project, find a team and send collaboration requests.")}<form className="form-panel" onSubmit={publishProject}><div><span className="eyebrow">OPEN CALL</span><h3>What are you creating?</h3><p>All core collaboration tools are free. Set expectations clearly in your project description.</p></div><div className="form-fields"><input required value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} placeholder="Project title"/><select value={projectType} onChange={e=>setProjectType(e.target.value)}>{["Collaboration","Music Production","Lyric Video","Remix","Vocal Feature","YouTube Project","Other"].map(x=><option key={x}>{x}</option>)}</select><textarea required value={projectDesc} onChange={e=>setProjectDesc(e.target.value)} placeholder="Describe your idea and the collaborators you need"/><input value={projectSkills} onChange={e=>setProjectSkills(e.target.value)} placeholder="Skills needed, comma separated"/><button className="button button-main" type="submit">Publish project <Plus size={16}/></button></div></form><div className="subhead"><h3>Open projects</h3><span className="muted">{visibleProjects.length} opportunities</span></div><div className="project-grid">{visibleProjects.map(p=><ProjectCard key={p.id} project={p} onRequest={()=>requestCollab(p)} userId={user?.id}/>)}</div></section>}
     {tab==="Community"&&<section className="content">{heading("Creator community","Share progress, ask for feedback and support other creators.")}<form className="post-composer" onSubmit={publishPost}><textarea required value={postBody} onChange={e=>setPostBody(e.target.value)} placeholder="What are you working on? Share an update with the community..."/><div><span className="muted">Keep it creative. Keep it kind.</span><button className="button button-main" type="submit">Publish post <Send size={15}/></button></div></form><div className="feed">{posts.filter(p=>(p.body||"").toLowerCase().includes(search.toLowerCase())).map(p=><article className="feed-card" key={p.id}><div className="feed-author"><div className="avatar avatar-small">{(p.profiles?.full_name||"MC").slice(0,2).toUpperCase()}</div><div><b>{p.profiles?.full_name||"Music Club creator"}</b><small>{p.profiles?.role||"Creator"} · {new Date(p.created_at).toLocaleDateString()}</small></div><button className="icon-btn report-btn" title="Report post" onClick={()=>reportItem("post",p.id)}><Flag size={15}/></button></div><p className="feed-body">{p.body}</p><div className="feed-actions"><button onClick={()=>toggleLike(p)} className={liked.includes(p.id)?"liked":""}><Heart size={16}/>{liked.includes(p.id)?"Liked":"Like"}</button><span><MessageCircle size={16}/>{comments.filter(c=>c.post_id===p.id).length} comments</span></div><div className="comment-list">{comments.filter(c=>c.post_id===p.id).map(c=><p key={c.id}><b>{c.profiles?.full_name||"Creator"}:</b> {c.body}</p>)}</div><form className="comment-form" onSubmit={e=>{e.preventDefault();void addComment(p);}}><input value={commentDrafts[p.id]||""} onChange={e=>setCommentDrafts(v=>({...v,[p.id]:e.target.value}))} placeholder="Write a comment..."/><button type="submit" aria-label="Send comment"><Send size={16}/></button></form></article>)}</div></section>}
-    {tab==="My Profile"&&<section className="content">{heading("Your creator profile","Show the community who you are and what you create.")}{user?<form className="form-panel profile-form" onSubmit={saveProfile}><div><span className="eyebrow">YOUR IDENTITY</span><h3>Make your profile yours.</h3><p>Your public profile helps other creators find the right collaborator.</p><div className="profile-stats"><span><b>{follows.length}</b> Following</span><span><b>{projects.filter(p=>p.owner_id===user.id).length}</b> Projects</span></div></div><div className="form-fields"><input required value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="Display name"/><input value={profileUsername} onChange={e=>setProfileUsername(e.target.value)} placeholder="Username (unique)"/><select value={profileRole} onChange={e=>setProfileRole(e.target.value)}>{roles.map(r=><option key={r}>{r}</option>)}</select><textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} placeholder="Tell people about your music, skills and goals"/><button className="button button-main" type="submit">Save profile <Check size={16}/></button></div></form>:<Empty title="Sign in to build your profile" text="Create a free account to introduce yourself to the community." action={()=>setAuthMode("signup")}/>}</section>}
+    {tab==="My Profile"&&<section className="content">{heading("Your creator profile","Show the community who you are and what you create.")}{user?<form className="form-panel profile-form" onSubmit={saveProfile}><div><span className="eyebrow">YOUR IDENTITY</span><h3>Make your profile yours.</h3><p>Your public profile helps other creators find the right collaborator.</p><div className="profile-stats"><span><b>{follows.length}</b> Following</span><span><b>{projects.filter(p=>p.owner_id===user!.id).length}</b> Projects</span></div></div><div className="form-fields"><input required value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="Display name"/><input value={profileUsername} onChange={e=>setProfileUsername(e.target.value)} placeholder="Username (unique)"/><select value={profileRole} onChange={e=>setProfileRole(e.target.value)}>{roles.map(r=><option key={r}>{r}</option>)}</select><textarea value={profileBio} onChange={e=>setProfileBio(e.target.value)} placeholder="Tell people about your music, skills and goals"/><button className="button button-main" type="submit">Save profile <Check size={16}/></button></div></form>:<Empty title="Sign in to build your profile" text="Create a free account to introduce yourself to the community." action={()=>setAuthMode("signup")}/>}</section>}
     {tab==="Notifications"&&<section className="content">{heading("Notifications","Stay up to date with follows, comments and collaboration requests.")}{user?<div className="notification-list">{notifications.map(n=><article className={n.read_at?"notification":"notification unread"} key={n.id}><div className="notification-icon"><Bell size={17}/></div><div><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString()}</small></div>{!n.read_at&&<button className="text-button" onClick={()=>markRead(n.id)}>Mark read</button>}</article>)}</div>:<Empty title="Log in to see notifications" text="Your creator activity will show up here." action={()=>setAuthMode("login")}/>}</section>}
 
     <footer><a className="brand" href="#" onClick={()=>go("Home")}><span className="brand-icon"><AudioLines/></span><span>MUSIC<span className="purple">CLUB</span><small>GROW TOGETHER, CREATE TOGETHER</small></span></a><p>All core creator features are free. © 2026 Music Club</p><a href="/admin" className="footer-admin"><ShieldCheck size={13}/> Admin</a></footer>
