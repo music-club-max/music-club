@@ -43,12 +43,14 @@ export default function HomePage() {
         supabase.from("follows").select("followed_id").eq("follower_id",uid),
         supabase.from("post_likes").select("post_id").eq("user_id",uid),
         supabase.from("notifications").select("*").eq("user_id",uid).order("created_at",{ascending:false}).limit(40),
-        supabase.from("comments").select("*, profiles!comments_author_id_fkey(full_name)").order("created_at",{ascending:true}).limit(150)
+        supabase.from("comments").select("*, profiles!comments_author_id_fkey(full_name)").order("created_at",{ascending:true}).limit(150),
+        supabase.from("collaboration_requests").select("*, profiles!collaboration_requests_sender_id_fkey(full_name,role)").eq("recipient_id",uid).order("created_at",{ascending:false}).limit(40)
       ]);
       if (f.data) setFollows(f.data.map((x:Row)=>x.followed_id));
       if (l.data) setLiked(l.data.map((x:Row)=>x.post_id));
       if (n.data) setNotifications(n.data);
-      if (cm.data) setComments(cm.data);\n      if (cr.data) setCollabRequests(cr.data);
+      if (cm.data) setComments(cm.data);
+      if (cr.data) setCollabRequests(cr.data);
       const {data:me}=await supabase.from("profiles").select("id,full_name,username,role,bio,avatar_url,is_admin").eq("id",uid).maybeSingle();
       if (me) { setProfile(me as Profile); setProfileName(me.full_name||""); setProfileUsername(me.username||""); setProfileRole(me.role||roles[0]); setProfileBio(me.bio||""); }
     } else { setProfile(null); setFollows([]); setLiked([]); setNotifications([]); setCollabRequests([]); }
