@@ -137,7 +137,7 @@ export default function HomePage() {
   return <main className="site-shell">
     <header className="topbar">
       <a className="brand" href="#" onClick={()=>go("Home")}><span className="brand-icon"><AudioLines/></span><span>MUSIC<span className="purple">CLUB</span><small>GROW TOGETHER, CREATE TOGETHER</small></span></a>
-      <nav className="desktop-nav">{nav.slice(0,5).map(([label,Icon])=><button key={label} className={tab===label?"nav-active":""} onClick={()=>go(label)}><Icon size={15}/>{label}</button>)}</nav>
+      <nav className="desktop-nav">{nav.map(([label,Icon])=><button key={label} className={tab===label?"nav-active":""} onClick={()=>go(label)}><Icon size={15}/>{label}</button>)}</nav>
       <div className="top-actions">{user?<><button className="icon-btn" title="Notifications" onClick={()=>go("Notifications")}><Bell size={18}/>{notifications.filter(n=>!n.read_at).length>0&&<i className="notif-dot"/>}</button><span className="user-chip">{profile?.full_name||user.email}</span><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={17}/></button></>:<button className="button button-ghost" onClick={()=>setAuthMode("login")}><LogIn size={16}/> Log in</button>}<button className="button button-main" onClick={()=>user?go("My Profile"):setAuthMode("signup")}>{user?"My Profile":"Join free"} <Plus size={15}/></button></div>
     </header>
     <div className="mobile-nav">{nav.map(([label,Icon])=><button key={label} className={tab===label?"nav-active":""} onClick={()=>go(label)}><Icon size={16}/><span>{label}</span></button>)}</div>
