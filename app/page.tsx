@@ -101,8 +101,9 @@ export default function HomePage() {
   }
   async function respondCollab(id:string,status:"accepted"|"declined"){
     if(!requireLogin()||!supabase)return;
+    const request=collabRequests.find(r=>r.id===id);
     const {error}=await supabase.from("collaboration_requests").update({status}).eq("id",id);
-    if(error)setNotice(error.message);else{setCollabRequests(v=>v.map(r=>r.id===id?{...r,status}:r));setNotice("Collaboration request "+status+".");}
+    if(error)setNotice(error.message);else{setCollabRequests(v=>v.map(r=>r.id===id?{...r,status}:r));if(request)await notify(request.sender_id,"collaboration",""+status+" your collaboration request",request.project_id);setNotice("Collaboration request "+status+".");}
   }
   async function submitChannel(e:React.FormEvent){
     e.preventDefault();if(!requireLogin()||!supabase)return;
