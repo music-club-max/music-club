@@ -99,7 +99,12 @@ export default function HomePage() {
     const {error}=await supabase.from("collaboration_requests").insert({sender_id:user!.id,recipient_id:project.owner_id,project_id:project.id,message:"Hi! I'd love to collaborate on your project.",status:"pending"});
     if(error)setNotice(error.code==="23505"?"A request may already exist.":error.message);else{await notify(project.owner_id,"collaboration","sent you a collaboration request",project.id);setNotice("Collaboration request sent!");}
   }
-  async function respondCollab(id:string,status:"accepted"|"declined"){\n    if(!requireLogin()||!supabase)return;\n    const {error}=await supabase.from("collaboration_requests").update({status}).eq("id",id);\n    if(error)setNotice(error.message);else{setCollabRequests(v=>v.map(r=>r.id===id?{...r,status}:r));setNotice("Collaboration request "+status+".");}\n  }\n  async function submitChannel(e:React.FormEvent){
+  async function respondCollab(id:string,status:"accepted"|"declined"){
+    if(!requireLogin()||!supabase)return;
+    const {error}=await supabase.from("collaboration_requests").update({status}).eq("id",id);
+    if(error)setNotice(error.message);else{setCollabRequests(v=>v.map(r=>r.id===id?{...r,status}:r));setNotice("Collaboration request "+status+".");}
+  }
+  async function submitChannel(e:React.FormEvent){
     e.preventDefault();if(!requireLogin()||!supabase)return;
     const {data,error}=await supabase.from("channels").insert({owner_id:user!.id,channel_name:channelName,channel_url:channelUrl,category:channelCategory,description:channelDesc,status:"pending"}).select("*").single();
     if(error)setNotice(error.message);else{setChannels(v=>[data,...v]);setChannelName("");setChannelUrl("");setChannelDesc("");setNotice("Channel submitted for admin review. It appears in the directory after approval.");}
